@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sglc-navy: #182241;
+  --color-sglc-navy-deep: #101a33;
+  --color-sglc-blue: #174a85;
+  --color-sglc-blue-soft: #e8eef7;
+  --color-sglc-ink: #182241;
+  --color-sglc-muted: #4a5a72;
+  --color-sglc-line: #dfe6ef;
+  /* Official sglc.sg uses Manrope for both headings and body copy */
+  --font-display: "Manrope", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: #182241;
+    background-color: #ffffff;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #6ba6ea;
+    outline-offset: 3px;
+  }
+}
+
+.sglc-hero-bg {
+  background-color: #101a33;
+  background-image:
+    linear-gradient(90deg, rgba(16, 26, 51, 0.72) 0%, rgba(24, 34, 65, 0.45) 48%, rgba(16, 26, 51, 0.16) 100%),
+    url('/assets/sglc/css_hero.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.sglc-texture-bg {
+  background-color: #101a33;
+  background-image:
+    linear-gradient(180deg, rgba(16, 26, 51, 0.56) 0%, rgba(24, 34, 65, 0.5) 55%, rgba(16, 26, 51, 0.74) 100%),
+    url('/assets/sglc/css_texture2.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.sglc-texture-alt-bg {
+  background-color: #101a33;
+  background-image:
+    linear-gradient(135deg, rgba(16, 26, 51, 0.82) 0%, rgba(23, 74, 133, 0.54) 100%),
+    url('/assets/sglc/css_texture3.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.sglc-programs-hero-bg {
+  background-color: #101a33;
+  background-image:
+    linear-gradient(90deg, rgba(16, 26, 51, 0.82) 0%, rgba(16, 26, 51, 0.36) 55%, rgba(16, 26, 51, 0.52) 100%),
+    url('/assets/sglc/programs_banner.png');
+  background-size: cover;
+  background-position: center top;
+}
+
+/* Official sglc.sg button physics: 2px outline pill, 0.1s linear fill */
+.sglc-btn-official-outline {
+  border: 2px solid #ffffff;
+  border-radius: 300px;
+  background-color: transparent;
+  color: #ffffff;
+  transition: background-color 0.1s linear, color 0.1s linear;
+}
+
+.sglc-btn-official-outline:hover {
+  background-color: #ffffff;
+  color: #182241;
+}
+
+.sglc-btn-official-solid {
+  border: 2px solid #ffffff;
+  border-radius: 300px;
+  background-color: #ffffff;
+  color: #182241;
+  transition: background-color 0.1s linear, color 0.1s linear;
+}
+
+.sglc-btn-official-solid:hover {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.sglc-btn-official-navy {
+  border: 2px solid #182241;
+  border-radius: 300px;
+  background-color: #182241;
+  color: #ffffff;
+  transition: background-color 0.1s linear, color 0.1s linear;
+}
+
+.sglc-btn-official-navy:hover {
+  background-color: transparent;
+  color: #182241;
+}
+
+/* Official sglc.sg Squarespace reveal animations (0.8s Slide / Fade / Scale) */
+.sglc-pre-slide {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition-property: transform, opacity;
+  transition-duration: 0.8s;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sglc-slide-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.sglc-pre-fade {
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.8s;
+  transition-timing-function: ease;
+}
+
+.sglc-fade-in {
+  opacity: 1;
+}
+
+.sglc-pre-scale {
+  opacity: 0;
+  transform: scale(0.94);
+  transition-property: transform, opacity;
+  transition-duration: 0.8s;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sglc-scale-in {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes sglc-header-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sglc-header-item {
+  animation: sglc-header-slide 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes sglc-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sglc-page-enter {
+  animation: sglc-page-fade 0.45s ease both;
+}
+
+@keyframes sglc-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.sglc-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sglc-marquee 34s linear infinite;
+}
+
+/* Official portrait studio tone for advisory board & founder */
+.sglc-portrait-frame {
+  background-color: #1f1f21;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sglc-pre-slide,
+  .sglc-pre-fade,
+  .sglc-pre-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .sglc-header-item,
+  .sglc-page-enter,
+  .sglc-marquee-track {
+    animation: none !important;
+  }
+  .sglc-btn-official-outline,
+  .sglc-btn-official-solid,
+  .sglc-btn-official-navy {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
