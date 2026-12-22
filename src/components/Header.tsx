@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import type { Lang, RouteId } from '../types';
 import { tr } from '../data/translations';
 
@@ -19,20 +19,42 @@ const NAV_ITEMS: { id: RouteId; hash: string; key: string; shortKey?: string }[]
   { id: 'contact', hash: '#/contact', key: 'nav.contact' },
 ];
 
-const LANG_OPTIONS: { code: Lang; label: string; aria: string }[] = [
-  { code: 'zh', label: '中', aria: '切换语言至中文' },
-  { code: 'en', label: 'EN', aria: 'Switch language to English' },
-  { code: 'vi', label: 'VI', aria: 'Chuyển ngôn ngữ sang Tiếng Việt' },
+const LANG_OPTIONS: { code: Lang; short: string; label: string; aria: string }[] = [
+  { code: 'zh', short: '简体中文', label: '简体中文', aria: '切换语言至简体中文' },
+  { code: 'en', short: 'EN', label: 'English', aria: 'Switch language to English' },
+  { code: 'vi', short: 'VI', label: 'Tiếng Việt', aria: 'Chuyển ngôn ngữ sang Tiếng Việt' },
 ];
 
 export function Header({ lang, route, scrolled, onLangChange, onNavigate }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
+    setLangOpen(false);
   }, [route]);
 
+  useEffect(() => {
+    if (!langOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLangOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [langOpen]);
+
   const activeNav = route === 'article' ? 'insights' : route;
+  const currentLang = LANG_OPTIONS.find((opt) => opt.code === lang) || LANG_OPTIONS[1];
 
   return (
     <header
@@ -97,35 +119,62 @@ export function Header({ lang, route, scrolled, onLangChange, onNavigate }: Head
           })}
         </nav>
 
-        {/* Zone 3: Unboxed 中 EN VI language switcher + Official 2px outline pill CTA */}
+        {/* Zone 3: Refined Globe language dropdown + Official 2px outline pill CTA */}
         <div
           style={{ animationDelay: '85ms' }}
-          className="sglc-header-item flex items-center gap-3 sm:gap-6 shrink-0"
+          className="sglc-header-item flex items-center gap-3 sm:gap-5 shrink-0"
         >
-          <div
-            role="group"
-            aria-label="Language"
-            className="flex items-center gap-2 sm:gap-2.5 text-[13px] font-medium tracking-wide"
-          >
-            {LANG_OPTIONS.map((opt) => {
-              const active = lang === opt.code;
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => onLangChange(opt.code)}
-                  aria-label={opt.aria}
-                  aria-pressed={active}
-                  className={`py-1 px-0.5 whitespace-nowrap shrink-0 cursor-pointer border-b transition-colors duration-100 ${
-                    active
-                      ? 'text-white border-white'
-                      : 'text-white/60 border-transparent hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+          <div ref={langMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setLangOpen((prev) => !prev)}
+              aria-label="Language"
+              aria-haspopup="menu"
+              aria-expanded={langOpen}
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] xl:text-[15px] font-normal text-white/92 hover:text-white transition-colors duration-100 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Globe className="w-[15px] h-[15px] stroke-[1.6] text-white/80" aria-hidden="true" />
+              <span>{currentLang.short}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 stroke-[1.75] text-white/75 transition-transform duration-150 ${
+                  langOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {langOpen && (
+              <div
+                role="menu"
+                aria-label="Select language"
+                className="absolute right-0 mt-2 w-40 bg-[#101a33] border border-white/20 shadow-[0_14px_36px_rgba(8,14,32,0.42)] py-1.5 z-50"
+              >
+                {LANG_OPTIONS.map((opt) => {
+                  const active = lang === opt.code;
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      aria-label={opt.aria}
+                      onClick={() => {
+                        onLangChange(opt.code);
+                        setLangOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-4 py-2.5 text-[14px] text-left transition-colors duration-100 cursor-pointer ${
+                        active
+                          ? 'bg-white/10 text-white font-medium'
+                          : 'text-white/78 hover:bg-white/6 hover:text-white font-normal'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {active && <Check className="w-3.5 h-3.5 text-white shrink-0" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <a
@@ -186,7 +235,7 @@ export function Header({ lang, route, scrolled, onLangChange, onNavigate }: Head
                 onNavigate('#/programs');
                 setMenuOpen(false);
               }}
-              className="w-full inline-flex items-center justify-center px-5 py-3 rounded-full border border-white/80 text-[14px] font-semibold text-white hover:bg-white hover:text-[#182241] transition-colors"
+              className="sglc-btn-official-outline w-full inline-flex items-center justify-center px-5 py-3 text-[14.5px] font-normal"
             >
               {tr('nav.explore', lang)}
             </a>
